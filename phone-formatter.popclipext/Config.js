@@ -269,7 +269,7 @@ const EXT_PATTERNS = [
 
 // Extension right after a scan span (possibly after its closing bracket).
 // The digit lookahead keeps the next number of a list from becoming an ext.
-const EXT_AFTER = new RegExp(String.raw`^(?:(?:;ext(?:ension)?=|["']?\s*(?:[,;]\s*[:=]?\s*|\s+)\(?\s*(?:${EXT_KEYWORDS}|[x#*])\s*[:=]?\s*|["']?\s*[,;]\s*[:=]?\s*|["']?[x#*]\s*)(\d{1,6})${EXT_CLOSE}|\s*\(\s*(\d{1,6})\s*\))(?![\d.\/])`, 'i');
+const EXT_AFTER = new RegExp(String.raw`^(?:(?:;ext(?:ension)?=|["']?\s*(?:[,;]\s*[:=]?\s*|\s+)\(?\s*(?:${EXT_KEYWORDS}|[x#*])\s*[:=]?\s*|["']?\s*[,;]\s*[:=]?\s*|["']?[x#*]\s*)(\d{1,6})|\s*\(\s*(\d{1,6})\s*\))(?![\d.\/])`, 'i');
 
 // Date-, IP-, decimal-, and thousands-like strings are not phones.
 // IPv4 octets are bounded to 0-255 so dotted phones like 8495.123.45.67 still format.
@@ -295,7 +295,17 @@ function extendSpan(text, startsAt, endsAt, ext) {
         const closeRun = text.substring(e).match(/^[)\]}]+/);
         const close = closeRun ? closeRun[0].length : 0;
         const extMatch = text.substring(e + close).match(EXT_AFTER);
-        if (extMatch) { e += close + extMatch[0].length; ext = extMatch[1] || extMatch[2]; }
+        if (extMatch) {
+            let length = extMatch[0].length;
+            const opened = (extMatch[0].match(/[(\[{]/g) || []).length;
+            const closed = (extMatch[0].match(/[\])}]/g) || []).length;
+            if (opened > closed) {
+                const tail = text.substring(e + close + length).match(/^[\])}]/);
+                if (tail) length += tail[0].length;
+            }
+            e += close + length;
+            ext = extMatch[1] || extMatch[2];
+        }
     }
     const pairAt = (at) => {
         const closer = at >= 0 ? OPEN_BRACKETS[text[at]] : undefined;

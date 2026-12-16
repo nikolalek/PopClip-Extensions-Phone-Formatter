@@ -608,6 +608,22 @@ ok(run(contactA, '84951234567, 12', 'RU') === '+74951234567,12',
             ok(twice === once, `idempotent ${type}`, `${text} -> ${once} -> ${twice}`);
         }
     }
+
+    // Bracketed "8 (495) ..." with a country mismatch must not lose its closer.
+    for (const [open, close] of [['[', ']'], ['{', '}']]) {
+        for (const suffix of [' ext. 12', ' (123)', ', 12', ';ext=12', ' x3', '#3', ' доб. 12']) {
+            const text = `${open}8 (495) 123-45-67${suffix}${close}`;
+            const once = run(documentA, text, 'DE');
+            const twice = run(documentA, once, 'DE');
+            ok(once.endsWith(close) && twice === once, 'idempotent DE bracketed extension',
+                `${text} -> ${once} -> ${twice}`);
+        }
+        const br = `${open}8 (495) 123-45-67 (123)${close}`;
+        const onceBr = run(documentA, br, 'BR');
+        const twiceBr = run(documentA, onceBr, 'BR');
+        ok(onceBr.endsWith(close) && twiceBr === onceBr, 'idempotent BR bracketed extension',
+            `${br} -> ${onceBr} -> ${twiceBr}`);
+    }
 }
 
 console.log(`\nPASS: ${pass}  FAIL: ${fail}`);
