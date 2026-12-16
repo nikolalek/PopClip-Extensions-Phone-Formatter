@@ -1,7 +1,7 @@
 <p align="center">
   <a href="README.ru.md"><img src="https://img.shields.io/badge/lang-Русский-red?style=flat-square"></a>
   <img src="https://img.shields.io/badge/PopClip-4200+-blue?style=flat-square&logo=apple">
-  <img src="https://img.shields.io/badge/version-2.7.0-green?style=flat-square">
+  <img src="https://img.shields.io/badge/version-2.7.1-green?style=flat-square">
   <img src="https://img.shields.io/badge/license-MIT-yellow?style=flat-square">
 </p>
 
@@ -163,7 +163,7 @@ Input → Clean & Parse Extension → libphonenumber-max (bundled, offline)
 **Validation flow:**
 1. Clean input (remove garbage, fix `+++` → `+`, `00` → `+` with lib check)
 2. Try bundled `libphonenumber` parsing (resolve country from `+CC`, RU/KZ `8`/`7` trunk fix)
-3. If parsed but `isValid() = false` → reject (manual fallback is used only when the bundled library is unavailable)
+3. If parsed but `isValid() = false` → reject (manual fallback runs only when the bundled library is unavailable or throws; a library rejection is final)
 4. Format according to output type; strict regex guard for `contact`/`web`
 
 **Tests:** `make test` runs `test/phonefmt.test.js` — randomized conformance across the 42 offered countries (E.164 vs library, exact E.123/GOST and national format, RFC 3966 shape).
@@ -199,26 +199,18 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 
 ## Changelog
 
-### v2.7.0
+### v2.7.1
 
 **Fixes:**
-- Formatting no longer discards the text around a number: `Звонить 84951234567 сегодня` → `Звонить +74951234567 сегодня`; list separators stay as typed (`/`, `;`, `,`)
-- GOST menu item is hidden when the selection has no RU-formattable number; a foreign number under RU country used to show a dead item
-- Full-width digits (`８４９５…`) are normalized (NFKC) before matching
-- Number lists with extensions no longer lose the first number (`84951234567 ext. 12, 84957654321` formats both)
-- Brackets and parentheses around a number are consumed as a pair instead of being half-deleted
-- The menu appears only when the selection actually formats: dates, times and IPs no longer produce dead items; dotted numbers (`8495.123.45.67`) show it again
-- Whitespace, indentation and CRLF line endings around numbers are preserved as typed
-- Korean `내선` and Thai `ต่อ` are recognised, so document output can be re-parsed; locale keys fixed to `pt-BR` / `zh-Hans`
-- Manual fallback: parenthesized and 1-digit extensions work, US numbers starting with `1` are rejected
-- All bracket types (`[]`, `{}`, `()`) that wrap an extension behave the same: `[84951234567 ext. 12]` no longer hides the menu and `{…}` no longer leaks braces into the output
-- A bare parenthesized extension (`8 495 123-45-67 (123)`) is recognised in both the library and manual paths
-- A stray `+` inside a number (`+7+4951234567`) is removed instead of passing through unchanged; a space before the number is kept
+- Fallback path (library unavailable or throwing) now matches the library on brackets and extensions: `(84951234567)`, `(+7 …)`, nested parentheses, `[84951234567] (123)` and `[84951234567] ext. 12` no longer leave stray brackets or skip the extension
+- Removed the 30-character extension scan window in the library path; a bare `(123)` after long spaces is recognised
+- Non-string input and numbers longer than 15 digits are rejected consistently for all formats
+- US manual document format uses spaces: `+1 202 555 0134`
 
 **Tooling:**
-- `strict` typecheck enabled (`noImplicitAny` stays off until the JS gets annotations)
-- `make jsc` runs Config.js in the real JavaScriptCore; new macOS CI job
-- Tests: 689 checks × 3 seeds + 59 fallback; deterministic country sampling for shared calling codes (+7 RU/KZ, +1 US/CA), extension-bound and output-guard mutation tests
+- Bundled libphonenumber-js updated 1.13.16 → 1.13.18
+- `npm audit` gate added to CI and `make release`
+- Tests: 709 checks × 3 seeds + 71 fallback; lib/no-lib parity corpus, idempotency and option-sync checks
 
 ---
 

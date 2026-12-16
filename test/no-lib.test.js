@@ -30,6 +30,8 @@ const out = (list, index, text, country) => list[index].code({ text }, { country
 ok(out(ru, 0, '84951234567', 'RU') === '+74951234567', 'no-lib RU contact', '');
 ok(out(ru, 1, '84951234567', 'RU') === '+7 495 123 45 67', 'no-lib RU document', '');
 ok(out(actions('US', '2025550134'), 0, '(202) 555-0134', 'US') === '+12025550134', 'no-lib US contact', '');
+ok(out(actions('US', '2025550134'), 1, '(202) 555-0134', 'US') === '+1 202 555 0134',
+    'no-lib US document', out(actions('US', '2025550134'), 1, '(202) 555-0134', 'US'));
 ok(out(ru, 2, '84951234567', 'RU').startsWith('+7 ('), 'no-lib RU gost', '');
 // GOST is RU-only in the no-lib path too (regression: lib guard must not diverge)
 ok(out(ru, 2, '+1 202 555 0134', 'RU') === undefined, 'no-lib gost rejects US number',
@@ -90,6 +92,23 @@ ok(runOn('84951234567 (123), 84957654321', 'RU', 0) === '+74951234567,123, +7495
     'no-lib bare paren ext keeps separator', runOn('84951234567 (123), 84957654321', 'RU', 0));
 ok(runOn('[84951234567 (123)]', 'RU', 0) === '+74951234567,123',
     'no-lib bare paren ext inside brackets', runOn('[84951234567 (123)]', 'RU', 0));
+// Whole number in parentheses/braces, wrapped extension, and extension after a bracket.
+ok(runOn('(84951234567)', 'RU', 0) === '+74951234567',
+    'no-lib parenthesized number', runOn('(84951234567)', 'RU', 0));
+ok(runOn('(+7 495 123-45-67)', 'RU', 0) === '+74951234567',
+    'no-lib parenthesized international number', runOn('(+7 495 123-45-67)', 'RU', 0));
+ok(runOn('(+1 202 555 0134)', 'US', 0) === '+12025550134',
+    'no-lib parenthesized US number', runOn('(+1 202 555 0134)', 'US', 0));
+ok(runOn('(84951234567 (123))', 'RU', 0) === '+74951234567,123',
+    'no-lib nested parentheses ext', runOn('(84951234567 (123))', 'RU', 0));
+ok(runOn('{84951234567 (123)}', 'RU', 0) === '+74951234567,123',
+    'no-lib braces bare paren ext', runOn('{84951234567 (123)}', 'RU', 0));
+ok(runOn('[84951234567] (123)', 'RU', 0) === '+74951234567,123',
+    'no-lib bare paren ext after bracket', runOn('[84951234567] (123)', 'RU', 0));
+ok(runOn('[84951234567] ext. 12', 'RU', 0) === '+74951234567,12',
+    'no-lib keyword ext after bracket', runOn('[84951234567] ext. 12', 'RU', 0));
+ok(runOn('84951234567' + ' '.repeat(40) + '(123)', 'RU', 0) === '+74951234567,123',
+    'no-lib bare paren ext after long spaces', runOn('84951234567' + ' '.repeat(40) + '(123)', 'RU', 0));
 ok(runOn('+7+4951234567', 'RU', 0) === '+74951234567',
     'no-lib stray plus', runOn('+7+4951234567', 'RU', 0));
 ok(runOn('Тел: +351969703202', 'PT', 0) === 'Тел: +351969703202',
@@ -103,6 +122,10 @@ ok(runOn('Тел: +351969703202', 'PT', 0) === 'Тел: +351969703202',
         fmt.format(overlong, 'contact'));
     ok(fmt.format(overlong, 'web') === null, 'no-lib web rejects >15 digits',
         fmt.format(overlong, 'web'));
+    ok(fmt.format(overlong, 'document') === null, 'no-lib document rejects >15 digits',
+        fmt.format(overlong, 'document'));
+    ok(fmt.format(null, 'contact') === null, 'no-lib non-string input rejected',
+        fmt.format(null, 'contact'));
     // Control: 15 digits is the E.164 maximum and must still pass.
     const max = '+998123456789012';
     ok(fmt.format(max, 'contact') === max, 'no-lib accepts 15 digits', fmt.format(max, 'contact'));
@@ -142,6 +165,44 @@ ok(ext.actions({ text: '192.168.1.1' },
 ok(runNatl('+49 30 12345678', 'DE') === '03012345678', 'no-lib DE natl trunk', runNatl('+49 30 12345678', 'DE'));
 ok(runNatl('+44 20 7123 4567', 'GB') === '02071234567', 'no-lib GB natl trunk', runNatl('+44 20 7123 4567', 'GB'));
 ok(runNatl('+36 1 234 5678', 'HU') === '0612345678', 'no-lib HU natl 06 trunk', runNatl('+36 1 234 5678', 'HU'));
+
+// Fixed lib/no-lib parity corpus for bracket and extension handling.
+{
+    const cfgPath = path.join(DIR, 'Config.js');
+    delete require.cache[require.resolve(cfgPath)];
+    Module._load = origLoad;
+    const libExt = require(cfgPath);
+    const opts = { country: 'RU', docFormat: 'intl', showContact: true, showDocument: true, showWeb: true };
+    const corpus = [
+        ['(84951234567)', 'RU'], ['(+7 495 123-45-67)', 'RU'], ['(+1 202 555 0134)', 'US'],
+        ['[84951234567]', 'RU'], ['{84951234567}', 'RU'],
+        ['(84951234567 (123))', 'RU'], ['{84951234567 (123)}', 'RU'], ['[84951234567 (123)]', 'RU'],
+        ['[84951234567] (123)', 'RU'], ['(84951234567) (123)', 'RU'],
+        ['[84951234567] ext. 12', 'RU'], ['[84951234567] доб. 12', 'RU'],
+        ['[84951234567];ext=12', 'RU'], ['[84951234567], 12', 'RU'],
+        ['84951234567' + ' '.repeat(40) + '(123)', 'RU'],
+        ['84951234567, 84957654321', 'RU'], ['[84951234567, 84957654321]', 'RU'],
+        ['84951234567, 12', 'RU'], ['84951234567, 1234567', 'RU'],
+        ['84951234567 ext. 12, 84957654321', 'RU'], ['Звонить 84951234567 сегодня', 'RU'],
+        ['(84951234567', 'RU'], ['[84951234567', 'RU'], ['12.12.2026', 'RU'], ['192.168.1.1', 'RU'],
+    ];
+    const compare = (impl, text, country) => {
+        const actions = impl.actions({ text }, { ...opts, country });
+        if (!actions) return null;
+        const list = Array.isArray(actions) ? actions[0].submenu : [actions];
+        return list.map(item => {
+            try { return item.code({ text }, { ...opts, country }); }
+            catch (e) { return 'ERR:' + e.message; }
+        });
+    };
+    const mismatches = [];
+    for (const [text, country] of corpus) {
+        const a = JSON.stringify(compare(libExt, text, country));
+        const b = JSON.stringify(compare(ext, text, country));
+        if (a !== b) mismatches.push(`${country} ${JSON.stringify(text)}: ${a} != ${b}`);
+    }
+    ok(mismatches.length === 0, 'lib/no-lib parity corpus', mismatches.slice(0, 3).join(' | '));
+}
 
 console.log(`\nPASS: ${pass}  FAIL: ${fail}`);
 process.exit(fail ? 1 : 0);

@@ -150,8 +150,8 @@
 "use strict";
 
 // Architecture: libphonenumber-max (bundled IIFE, offline-first) is the
-// authority for parse/validate/format. #manualNormalize covers only what
-// lib rejects (trunk prefixes, 00 IDD prefix). format() null-states:
+// authority for parse/validate/format. A library-valid rejection is final;
+// #manualNormalize runs only when the bundle is absent or throws. format() null-states:
 // short input → unparseable main → non-E.164 → spec-guard fail.
 // Outputs: contact = E.164, document = E.123, gost = +7 (XXX) XXX-XX-XX,
 // web = RFC 3966 tel: URI. Tests: node test/phonefmt.test.js [SEED=..].
@@ -255,6 +255,7 @@ const EXT_KEYWORDS = String.raw`extension|extn|durchwahl|добавочный|al
 // One closing-bracket rule for every extension grammar: parse, scan, and menu.
 // They used to diverge (")" only), which hid the menu for "[123 ext. 4]".
 const EXT_CLOSE = String.raw`[)\]}]*`;
+const OPEN_BRACKETS = { '[': ']', '(': ')', '{': '}' };
 
 const EXT_PATTERNS = [
     /^tel:([+\d\-\(\)\s]+);ext(?:ension)?=(\d+)$/i,
@@ -265,6 +266,10 @@ const EXT_PATTERNS = [
     // Bare parenthesized extension: "8 495 123-45-67 (123)".
     new RegExp(String.raw`^(.+?)\s+\(\s*(\d{1,6})\s*\)${EXT_CLOSE}$`)
 ];
+
+// Extension right after a scan span (possibly after its closing bracket).
+// The digit lookahead keeps the next number of a list from becoming an ext.
+const EXT_AFTER = new RegExp(String.raw`^(?:(?:;ext(?:ension)?=|["']?\s*(?:[,;]\s*[:=]?\s*|\s+)\(?\s*(?:${EXT_KEYWORDS}|[x#*])\s*[:=]?\s*|["']?\s*[,;]\s*[:=]?\s*|["']?[x#*]\s*)(\d{1,6})${EXT_CLOSE}|\s*\(\s*(\d{1,6})\s*\))(?![\d.\/])`, 'i');
 
 // Date-, IP-, decimal-, and thousands-like strings are not phones.
 // IPv4 octets are bounded to 0-255 so dotted phones like 8495.123.45.67 still format.
@@ -281,6 +286,29 @@ const DEFAULT_COUNTRY = 'RU';
 
 // Compatibility forms (full-width digits like ８４９５) become ASCII before matching.
 const normalizeText = (value) => String(value ?? '').normalize('NFKC');
+
+// Shared span post-processing: optional extension after the number, then a
+// wrapping bracket pair. Both lib and fallback scans must agree on this.
+function extendSpan(text, startsAt, endsAt, ext) {
+    let s = startsAt, e = endsAt;
+    if (!ext) {
+        const closeRun = text.substring(e).match(/^[)\]}]+/);
+        const close = closeRun ? closeRun[0].length : 0;
+        const extMatch = text.substring(e + close).match(EXT_AFTER);
+        if (extMatch) { e += close + extMatch[0].length; ext = extMatch[1] || extMatch[2]; }
+    }
+    const pairAt = (at) => {
+        const closer = at >= 0 ? OPEN_BRACKETS[text[at]] : undefined;
+        if (!closer) return -1;
+        if (text[e] === closer) { e++; return at; }
+        if (text.slice(at + 1, e).includes(closer)) return at;
+        return -1;
+    };
+    const opened = [s - 1, s].map(pairAt).find(at => at >= 0);
+    if (opened !== undefined) s = opened;
+    else if (OPEN_BRACKETS[text[s]]) s++;
+    return { startsAt: s, endsAt: e, ext };
+}
 
 // Unknown country values must behave the same in the menu and the formatter.
 function normalizeCountry(value) {
@@ -306,11 +334,11 @@ class PhoneFormatter {
     }
 
     format(input, type) {
-        if (!PhoneParser.hasEnoughDigits(input)) return null;
+        if (typeof input !== 'string' || !PhoneParser.hasEnoughDigits(input)) return null;
         const { main, ext } = PhoneParser.parse(input);
         if (!main) return null;
         const e164 = this.#toE164(main);
-        if (!e164) return null;
+        if (!e164 || digitCount(e164) > 15) return null;
         const formatted = this.#formatByType(e164, type);
         if (!formatted) return null;
         const out = formatted + this.#formatExtension(ext, type);
@@ -523,7 +551,7 @@ class PhoneFormatter {
             return (entry?.nationalPrefix || '') + national;
         }
         if (code === '+7' && national.length === 10) return `+7 ${national.slice(0, 3)} ${national.slice(3, 6)} ${national.slice(6, 8)} ${national.slice(8)}`;
-        if (code === '+1' && national.length === 10) return `+1 ${national.slice(0, 3)} ${national.slice(3, 6)}-${national.slice(6)}`;
+        if (code === '+1' && national.length === 10) return `+1 ${national.slice(0, 3)} ${national.slice(3, 6)} ${national.slice(6)}`;
         return `${code} ${national}`;
     }
 
@@ -589,29 +617,11 @@ class PhoneParser {
                     const plus = text.lastIndexOf('+', s - 1);
                     if (plus !== -1 && /^\d+$/.test(text.slice(plus + 1, s)) &&
                         (plus === 0 || !/\d/.test(text[plus - 1]))) s = plus;
-                    const OPEN = { '[': ']', '(': ')', '{': '}' };
                     // The library already parsed an extension into the number; scanning
                     // again would swallow the next number of a list (", 8 495 ...").
-                    let ext = item.number?.ext ? String(item.number.ext) : null;
-                    if (!ext) {
-                        const close = /^[)\]}]+/.test(text.substring(e)) ? text.substring(e).match(/^[)\]}]+/)[0].length : 0;
-                        const after = text.substring(e + close, e + close + 30);
-                        const extMatch = after.match(new RegExp(String.raw`^(?:(?:;ext(?:ension)?=|["']?\s*(?:[,;]\s*[:=]?\s*|\s+)\(?\s*(?:${EXT_KEYWORDS}|[x#*])\s*[:=]?\s*|["']?\s*[,;]\s*[:=]?\s*|["']?[x#*]\s*)(\d{1,6})${EXT_CLOSE}|\s*\(\s*(\d{1,6})\s*\))`, 'i'));
-                        if (extMatch) { e += close + extMatch[0].length; ext = extMatch[1] || extMatch[2]; }
-                    }
-                    // A pair wraps this number only when its opener touches the span
-                    // and its closer is at the span edge (or already inside it).
-                    const pairAt = (at) => {
-                        const closer = at >= 0 ? OPEN[text[at]] : undefined;
-                        if (!closer) return -1;
-                        if (text[e] === closer) { e++; return at; }
-                        if (text.slice(at + 1, e).includes(closer)) return at;
-                        return -1;
-                    };
-                    const opened = [s - 1, s].map(pairAt).find(at => at >= 0);
-                    if (opened !== undefined) s = opened;
-                    else if (OPEN[text[s]]) s++;
-                    return { number: item.number?.number || '', startsAt: s, endsAt: e, ext, originalText: text.substring(s, e) };
+                    const ext = item.number?.ext ? String(item.number.ext) : null;
+                    const span = extendSpan(text, s, e, ext);
+                    return { number: item.number?.number || '', ...span, originalText: text.substring(span.startsAt, span.endsAt) };
                 });
             } catch { }
         }
@@ -641,28 +651,16 @@ class PhoneParser {
                 for (const item of chunks) add(item.text, item.at);
                 continue;
             }
-            add(match[0], match.index);
+            // The core pattern can swallow "(123" without its closing ")".
+            let raw = match[0];
+            if (scan[match.index + raw.length] === ')' && /\(\s*\d{1,6}$/.test(raw)) raw += ')';
+            add(raw, match.index);
         }
-        // A bare parenthesized extension is swallowed up to its digits; take the ")".
-        for (const item of results) {
-            if (text[item.endsAt] !== ')' || !/\(\s*\d{1,6}$/.test(item.originalText)) continue;
-            item.endsAt++;
-            const parsed = this.parse(text.slice(item.startsAt, item.endsAt));
-            item.number = parsed.main;
-            item.ext = parsed.ext;
-            item.originalText = text.slice(item.startsAt, item.endsAt);
-        }
-        // Same bracket rule as the lib path: a matched pair belongs to the span.
-        const OPEN = { '[': ']', '(': ')', '{': '}' };
-        for (const item of results) {
-            const closer = OPEN[text[item.startsAt - 1]];
-            if (!closer) continue;
-            if (text[item.endsAt] === closer) { item.startsAt--; item.endsAt++; }
-            else if (text[item.endsAt - 1] === closer) item.startsAt--;
-            else continue;
-            item.originalText = text.slice(item.startsAt, item.endsAt);
-        }
-        return results;
+        // Same extension and bracket rules as the lib path.
+        return results.map(item => {
+            const span = extendSpan(text, item.startsAt, item.endsAt, item.ext);
+            return { ...item, ...span, originalText: text.substring(span.startsAt, span.endsAt) };
+        });
     }
 
     static hasEnoughDigits(input) {

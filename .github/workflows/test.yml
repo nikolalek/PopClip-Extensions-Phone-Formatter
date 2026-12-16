@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
       - run: make test typecheck verify-zip check-version-sync
 
   # Config.js runs in JavaScriptCore inside PopClip, not in Node: catch engine

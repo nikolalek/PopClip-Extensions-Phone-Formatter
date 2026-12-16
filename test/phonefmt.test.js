@@ -282,6 +282,18 @@ ok(run(contactA, '84951234567 (123), 84957654321', 'RU') === '+74951234567,123, 
     'bare paren ext keeps list separator', run(contactA, '84951234567 (123), 84957654321', 'RU'));
 ok(run(contactA, '[84951234567 (123)]', 'RU') === '+74951234567,123',
     'bare paren ext inside brackets', run(contactA, '[84951234567 (123)]', 'RU'));
+ok(run(contactA, '(84951234567)', 'RU') === '+74951234567',
+    'parenthesized number', run(contactA, '(84951234567)', 'RU'));
+ok(run(contactA, '(+7 495 123-45-67)', 'RU') === '+74951234567',
+    'parenthesized international number', run(contactA, '(+7 495 123-45-67)', 'RU'));
+ok(run(contactA, '(84951234567 (123))', 'RU') === '+74951234567,123',
+    'nested parentheses ext', run(contactA, '(84951234567 (123))', 'RU'));
+ok(run(contactA, '[84951234567] (123)', 'RU') === '+74951234567,123',
+    'bare paren ext after bracket', run(contactA, '[84951234567] (123)', 'RU'));
+ok(run(contactA, '[84951234567] ext. 12', 'RU') === '+74951234567,12',
+    'keyword ext after bracket', run(contactA, '[84951234567] ext. 12', 'RU'));
+ok(run(contactA, '84951234567' + ' '.repeat(60) + '(123)', 'RU') === '+74951234567,123',
+    'bare paren ext after long spaces', run(contactA, '84951234567' + ' '.repeat(60) + '(123)', 'RU'));
 
 // A stray '+' inside the number is a double paste, not part of the number.
 ok(run(contactA, '+7+4951234567', 'RU') === '+74951234567',
@@ -331,6 +343,12 @@ ok(run(contactA, 'a\r\n84951234567\r\nb', 'RU') === 'a\r\n+74951234567\r\nb',
     const src = fs.readFileSync(path.join(DIR, 'Config.js'), 'utf8');
     ok(!/"pt-br"|\bzh:/.test(src) && src.includes('"pt-BR":') && src.includes('"zh-Hans":'),
         'PopClip locale keys', 'pt-BR / zh-Hans');
+    const values = (src.match(/\/\/     values: \[([^\]]+)\]/) || [, ''])[1]
+        .split(',').map(v => v.trim()).filter(Boolean);
+    const keys = Object.keys(ext.COUNTRY);
+    ok(values.length === keys.length && keys.every(k => values.includes(k)),
+        'COUNTRY matches country option values',
+        `values=[${values}] countries=[${keys}]`);
 }
 
 // Options default when PopClip passes nothing; country is trimmed.
@@ -471,6 +489,7 @@ ok(run(contactA, '84951234567, 12', 'RU') === '+74951234567,12',
 
     // Extension bounds: 1..6 digits kept, 7 dropped (format() sees the ext directly)
     const fmtRU = new ext.PhoneFormatter('RU');
+    ok(fmtRU.format(null, 'contact') === null, 'non-string input rejected', fmtRU.format(null, 'contact'));
     ok(fmtRU.format('84951234567 ext. 1', 'contact') === '+74951234567,1', '1-digit ext kept',
         fmtRU.format('84951234567 ext. 1', 'contact'));
     ok(fmtRU.format('84951234567 ext. 12', 'contact') === '+74951234567,12', '2-digit ext kept',
@@ -573,13 +592,22 @@ ok(run(contactA, '84951234567, 12', 'RU') === '+74951234567,12',
     // Every EXT_KEYWORDS token parses the extension in document format
     const kwBad = [];
     for (const kw of ['extension', 'extn', 'durchwahl', 'добавочный', 'alanumero', 'vidinis',
-        'interno', 'anknr', 'poste', '内線', '分机', 'mellék', 'linka', 'wew', 'вт',
+        'interno', 'anknr', 'poste', '内線', '내선', '分机', 'ต่อ', 'mellék', 'linka', 'wew', 'вт',
         'iekš', 'lisa', 'ramal', 'ext', 'int', 'tst', 'lok', 'dahili', 'εσωτ', 'DW',
         'App', 'lnr', 'доб', 'uitb', 'est']) {
         const out = run(documentA, `+79001234567 ${kw} 12`, 'RU');
         if (out !== '+7 900 123 45 67 доб. 12') kwBad.push(`${kw}:${out}`);
     }
-    ok(kwBad.length === 0, 'all 30 EXT_KEYWORDS tokens parse', kwBad.slice(0, 3).join(' | '));
+    ok(kwBad.length === 0, 'all 32 EXT_KEYWORDS tokens parse', kwBad.slice(0, 3).join(' | '));
+
+    // Formatting a normal result again is a no-op (idempotency).
+    for (const [type, action] of [['contact', contactA], ['document', documentA], ['gost', gostA], ['web', webA]]) {
+        for (const text of ['84951234567', '84951234567 ext. 12', 'Звонить 84951234567 сегодня']) {
+            const once = run(action, text, 'RU');
+            const twice = run(action, once, 'RU');
+            ok(twice === once, `idempotent ${type}`, `${text} -> ${once} -> ${twice}`);
+        }
+    }
 }
 
 console.log(`\nPASS: ${pass}  FAIL: ${fail}`);

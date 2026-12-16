@@ -38,10 +38,10 @@ YELLOW   := \033[33m
 RED      := \033[31m
 RESET    := \033[0m
 
-.PHONY: all clean zip verify-zip install check-installed release check check-version-sync version list rollback test check-lib update-lib typecheck harness jsc
+.PHONY: all clean zip verify-zip install check-installed release check check-version-sync version list rollback test check-lib update-lib typecheck harness jsc audit
 
 # === Основная цель ===
-release: check-clean check-version check-version-sync typecheck test zip verify-zip git-tag gh-release
+release: check-clean check-version check-version-sync audit typecheck test zip verify-zip git-tag gh-release
 	@echo ""
 	@echo "$(GREEN)✓ Релиз $(TAG) создан$(RESET)"
 	@echo "  https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases/tag/$(TAG)"
@@ -124,6 +124,9 @@ gh-release: $(ZIP)
 	else \
 		gh release create $(TAG) --title "$(NAME) $(TAG)" --notes "См. CHANGELOG.md" $(ZIP); \
 	fi || { echo "$(RED)✗ gh release create не удался — тег уже отправлен, откат: make rollback V=$(V)$(RESET)"; exit 1; }
+
+audit:
+	@npm audit --audit-level=high && echo "$(GREEN)✓$(RESET) npm audit OK"
 
 # === Среда разработки (popclip.app/dev/js-environment) ===
 # TypeScript в PopClip встроен (sucrase, сборка не нужна); здесь только проверка
@@ -225,6 +228,7 @@ help:
 	@echo "  make version V=x.x.x  - обновить версию в файлах"
 	@echo "  make zip            - собрать .popclipextz"
 	@echo "  make test           - синтаксис + тесты форматирования"
+	@echo "  make audit          - npm audit (high/critical)"
 	@echo "  make check-version-sync - VERSION ↔ README-бейджи ↔ RELEASE_NOTES"
 	@echo "  make typecheck      - типы (@popclip/types + tsc)"
 	@echo "  make harness        - загрузка Config.js в среде PopClip (JSC)"
