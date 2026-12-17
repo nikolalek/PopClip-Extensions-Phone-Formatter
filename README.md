@@ -1,22 +1,28 @@
-<p align="center">
-  <a href="README.ru.md"><img src="https://img.shields.io/badge/lang-Русский-red?style=flat-square"></a>
-  <img src="https://img.shields.io/badge/PopClip-4200+-blue?style=flat-square&logo=apple">
-  <img src="https://img.shields.io/badge/version-2.8.0-green?style=flat-square">
-  <img src="https://img.shields.io/badge/license-MIT-yellow?style=flat-square">
-</p>
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f766e,100:22c55e&height=220&section=header&text=Phone%20Formatter&fontSize=68&fontColor=ffffff&fontAlignY=38&fontStyle=bold&desc=PopClip%20extension%20for%20macOS&descSize=20&descAlignY=58&descColor=ffffffbb&animation=fadeIn&stroke=ffffff&strokeWidth=2" width="100%" alt="Phone Formatter banner"/>
+</div>
 
-<h1 align="center">📱 PopClip Phone Formatter</h1>
+<div align="center">
 
-<p align="center">
-  <strong>Intelligent phone number formatting for macOS</strong><br>
-  <sub>Supports 42 countries • 16 languages • Extensions • E.164, E.123, RFC 3966, GOST</sub>
-</p>
+[![Version](https://img.shields.io/badge/version-2.8.0-22c55e?style=for-the-badge&logo=git&logoColor=white)](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases)
+[![PopClip](https://img.shields.io/badge/PopClip-4200+-0ea5e9?style=for-the-badge&logo=apple&logoColor=white)](https://pilotmoon.com/popclip/)
+[![macOS](https://img.shields.io/badge/macOS-11+-111827?style=for-the-badge&logo=apple&logoColor=white)](https://www.apple.com/macos/)
+[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=for-the-badge)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-751%20%C3%973%20%2B%2071-6366f1?style=for-the-badge)](test/phonefmt.test.js)
+
+[🇬🇧 English](README.md) · [🇷🇺 Русский](README.ru.md)
+
+</div>
 
 ---
 
-## Features
+## ✨ About
 
-**Four output formats (submenu):**
+**Phone Formatter** is a PopClip extension for macOS that formats phone numbers with extensions to **E.164**, **E.123**, **RFC 3966**, and Russian **GOST R 7.0.97-2016** notation.
+
+It keeps the text around a number in place, works offline with a bundled `libphonenumber-js`, supports 42 countries and 16 interface languages, and can strip surrounding junk on request.
+
+## 🎯 Output Formats
 
 | Format | Output | Use Case |
 |--------|--------|----------|
@@ -25,43 +31,50 @@
 | 📋 **GOST** | `+7 (900) 123-45-67, доб. 123` | RU documents (GOST R 7.0.97-2016, RU country only) |
 | 🌐 **Web** | `tel:+19175551234;ext=123` | Clickable links (RFC 3966) |
 
-**Key capabilities:**
+## ✨ Key Capabilities
 
 - ✅ Automatic extension detection (`доб.`, `ext.`, `x`, `#`, `,`, `;`, `Durchwahl`, `poste`, …)
 - ✅ Smart parsing of messy input (`++`, `00`-prefix, quotes, `Тел:`, `tel:` URIs)
-- ✅ Formats in place: the text around a number (words, punctuation, list separators) is kept as typed
+- ✅ Formats in place: words, punctuation and list separators stay intact
+- ✅ Optional **Strip junk around numbers** setting for phone-only lines
 - ✅ Full-width digits (`８４９５…`) are normalized before formatting
-- ✅ Validated against bundled `libphonenumber-max.js` (offline-first)
+- ✅ Validated against the bundled `libphonenumber-max.js` (offline-first; 1.13.19)
 - ✅ Runtime output guard: strict E.164 / RFC 3966 check before paste
-- ✅ Modifier key: hold **Option (⌥)** on **Documents** to invert format (intl ↔ natl)
-- ✅ Format toggles in Settings: enable only the items you need (E.164, E.123, Web); a single enabled format skips the submenu. GOST appears only when the country option is RU and the selection contains an RU number
-- ✅ Optional cleanup checkbox: strip quote marks, apostrophes, extra brackets and `+` around phone-only lines; words, annotations and list separators stay intact
-- ✅ Country resolution: numbers with `+CC`/`00` use their own country and extension label; local numbers use the selected Default country, then a unique supported country is auto-detected (ambiguous local numbers are never guessed)
+- ✅ Hold **Option (⌥)** on **Documents** to invert format (`intl ↔ natl`)
+- ✅ Format toggles in Settings: E.164, E.123, Web; a single enabled format skips the submenu
+- ✅ GOST appears only when the country option is RU and the selection contains an RU number
+- ✅ Country resolution: explicit `+CC`/`00` wins; local numbers use the selected Default country or a unique supported country (ambiguous local numbers are never guessed)
 - ✅ Manual fallback when the bundled library is missing or crashes (a library-valid rejection is final)
 
-## Screenshots
+> ℹ️ **GOST is RU-only.** If you disable Contacts, Documents, and Web, the menu appears only for Russian numbers. Enable at least one standard format for US/German/other numbers.
+
+## 🖼️ Preview
 
 | Settings Panel | PopClip Menu |
 |:--------------:|:------------:|
-| <img src="screenshot1.png" width="300"> | <img src="screenshot.png" width="300"> |
+| <img src="screenshot1.png" width="320" alt="Settings panel"/> | <img src="screenshot.png" width="320" alt="PopClip menu"/> |
 
-## Installation
+## 🚀 Installation
 
-1. Install [PopClip](https://pilotmoon.com/popclip/) (version 4200+)
-2. Download `phone-formatter.popclipextz` from [Releases](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases/latest)
-3. Double-click to install
-4. Set your default country in extension settings
+1. Install [PopClip](https://pilotmoon.com/popclip/) (version 4200+).
+2. Download `phone-formatter.popclipextz` from [Releases](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases/latest).
+3. Double-click to install.
+4. Set your default country in extension settings.
 
-## Usage
+## 🧭 Usage
 
-**Basic:**
-1. Select any phone number
-2. Hover the 📱 button and pick a format from the submenu
+**Basic**
 
-**Advanced:**
-- Hold **Option (⌥)** when clicking **Documents** to invert format (intl ↔ natl)
-- **GOST** appears when the country option is RU and the selection has an RU number; never for other countries
-- Formats are toggled in Settings; with a single format enabled it appears without the submenu
+1. Select any phone number.
+2. Hover the 📱 button and pick a format from the submenu.
+
+**Advanced**
+
+- Hold **Option (⌥)** when clicking **Documents** to invert format (`intl ↔ natl`).
+- **GOST** appears when the country option is RU and the selection has an RU number; never for other countries.
+- Formats are toggled in Settings; with a single format enabled it appears without the submenu.
+- **Clean garbage around numbers** (optional): strips quote marks, apostrophes, extra brackets and `+` around phone-only lines; words, annotations and list separators stay intact.
+- International numbers with `+CC` or `00` are resolved by their own country code, regardless of the default country setting.
 
 ### Supported Input Formats
 
@@ -83,7 +96,7 @@
 | `8 900 123 45 67` | `+79001234567` | `+7 900 123 45 67` | `tel:+79001234567` |
 | `+44 20 7946 0958 x123` | `+442079460958,123` | `+44 20 7946 0958 ext. 123` | `tel:+442079460958;ext=123` |
 
-## Supported Countries
+## 🌍 Supported Countries
 
 <details>
 <summary><strong>View all 42 countries</strong></summary>
@@ -137,18 +150,26 @@
 
 </details>
 
-## Localization
+## 🗣️ Localization
 
 Interface available in 16 languages:
 
 > English, Русский, Deutsch, Français, 中文, 日本語, Italiano, Español, Nederlands, Polski, Português (BR), 한국어, Tiếng Việt, Türkçe, Slovenčina, Dansk
 
-## Technical Details
+## 🛠️ Tech Stack
+
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111827)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![libphonenumber-js](https://img.shields.io/badge/libphonenumber--js-1.13.19-2563eb?style=for-the-badge)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+## ⚙️ Technical Details
 
 <details>
 <summary><strong>Architecture</strong></summary>
 
-```
+```text
 Input → Clean & Parse Extension → libphonenumber-max (bundled, offline)
                                           ↓
                                      isValid()?
@@ -163,10 +184,11 @@ Input → Clean & Parse Extension → libphonenumber-max (bundled, offline)
 ```
 
 **Validation flow:**
-1. Clean input (remove garbage, fix `+++` → `+`, `00` → `+` with lib check)
-2. Try bundled `libphonenumber` parsing: explicit `+CC`/`00` picks the country from the number; local numbers use the selected default country or a unique supported country (RU/KZ `8`/`7` trunk fix included)
-3. If parsed but `isValid() = false` → reject (manual fallback runs only when the bundled library is unavailable or throws; a library rejection is final)
-4. Format according to output type; strict regex guard for `contact`/`web`
+
+1. Clean input (remove garbage, fix `+++` → `+`, `00` → `+` with library check).
+2. Parse with bundled `libphonenumber`: explicit `+CC`/`00` picks the country from the number; local numbers use the selected default country or a unique supported country (RU/KZ `8`/`7` trunk fix included).
+3. If parsed but `isValid() = false` → reject (manual fallback runs only when the bundled library is unavailable or throws; a library rejection is final).
+4. Format according to output type; strict regex guard for `contact`/`web`.
 
 **Tests:** `make test` runs `test/phonefmt.test.js` — randomized conformance across the 42 offered countries (E.164 vs library, exact E.123/GOST and national format, RFC 3966 shape).
 
@@ -176,21 +198,37 @@ Input → Clean & Parse Extension → libphonenumber-max (bundled, offline)
 <summary><strong>Dependencies</strong></summary>
 
 - **Runtime**: `libphonenumber-max.js` (bundled IIFE, ~280 KB, offline)
+- **Library version**: `libphonenumber-js` 1.13.19
 - **Updates**: `make check-lib` shows bundled vs latest; `make update-lib` rebuilds the bundle from npm when stale
 - **Platform**: PopClip 4200+
 - **OS**: macOS 11+
 
 </details>
 
-## Contributing
+<details>
+<summary><strong>Development</strong></summary>
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+```bash
+make test              # syntax + 751 × 3 seeds + 71 fallback checks
+make typecheck         # TypeScript checks for Config.js
+make jsc               # run the harness in real JavaScriptCore
+make verify-zip        # verify the release archive matches sources
+make check-version-sync
+make audit             # npm audit (high/critical)
+make release           # tag + GitHub Release from VERSION
+```
 
-## Reporting Issues
+</details>
+
+## 🤝 Contributing
+
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/amazing-feature`).
+3. Commit changes (`git commit -m 'Add amazing feature'`).
+4. Push to the branch (`git push origin feature/amazing-feature`).
+5. Open a Pull Request.
+
+## 🐛 Reporting Issues
 
 Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/issues) with:
 
@@ -199,7 +237,7 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 - Actual output
 - PopClip version
 
-## Changelog
+## 📝 Changelog
 
 ### v2.8.0
 
@@ -213,12 +251,14 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 
 ---
 
-## License
+## 📄 License
 
 [MIT](LICENSE) © nikolalek
 
----
+<div align="center">
 
-<p align="center">
-  <sub>Made with ❤️ for the PopClip community</sub>
-</p>
+<sub>README styled with <a href="https://lebedevnet.github.io/ReadmeForge/">ReadmeForge</a></sub>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f766e,100:22c55e&height=120&section=footer" width="100%" alt="Footer wave"/>
+
+</div>

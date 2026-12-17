@@ -65,7 +65,7 @@ check-version:
 # VERSION должен совпадать с бейджами README и секцией в RELEASE_NOTES
 check-version-sync:
 	@test -n "$(V)" || (echo "$(RED)✗ VERSION отсутствует или пуст$(RESET)"; exit 1)
-	@grep -q "version-$(V)-green" README.md && grep -q "version-$(V)-green" README.ru.md || \
+	@grep -q "badge/version-$(V)-" README.md && grep -q "badge/version-$(V)-" README.ru.md || \
 		(echo "$(RED)✗ Бейдж версии не совпадает с VERSION ($(V)) в README.md/README.ru.md$(RESET)"; exit 1)
 	@grep -q "^### v$(V)\b" RELEASE_NOTES.md || \
 		(echo "$(RED)✗ В RELEASE_NOTES.md нет секции v$(V)$(RESET)"; exit 1)
