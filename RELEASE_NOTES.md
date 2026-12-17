@@ -7,6 +7,7 @@
 - Country resolution: numbers with explicit `+CC`/`00` use their own country and extension label; local numbers use the selected Default country, then a unique supported country is auto-detected (ambiguous local numbers are never guessed)
 
 **Tooling:**
+- Bundled libphonenumber-js updated 1.13.18 → 1.13.19
 - Tests: 751 checks × 3 seeds + 71 fallback
 
 ---
@@ -20,7 +21,8 @@
 - Определение страны: номера с явным `+CC`/`00` используют свою страну и подпись добавочного; локальные — выбранную страну по умолчанию, затем однозначно поддерживаемую страну (неоднозначные локальные не угадываются)
 
 **Инструменты:**
-- Тесты: 751 проверок × 3 сида + 71 проверка fallback
+- Бандл libphonenumber-js обновлён 1.13.18 → 1.13.19
+- Тесты: 751 проверка × 3 сида + 71 проверка fallback
 
 ---
 

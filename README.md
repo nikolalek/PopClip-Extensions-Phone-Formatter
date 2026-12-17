@@ -34,7 +34,7 @@
 - ✅ Validated against bundled `libphonenumber-max.js` (offline-first)
 - ✅ Runtime output guard: strict E.164 / RFC 3966 check before paste
 - ✅ Modifier key: hold **Option (⌥)** on **Documents** to invert format (intl ↔ natl)
-- ✅ Format toggles in Settings: enable only the items you need (E.164, E.123, Web); a single enabled format skips the submenu. GOST appears only when the selection contains an RU number
+- ✅ Format toggles in Settings: enable only the items you need (E.164, E.123, Web); a single enabled format skips the submenu. GOST appears only when the country option is RU and the selection contains an RU number
 - ✅ Optional cleanup checkbox: strip quote marks, apostrophes, extra brackets and `+` around phone-only lines; words, annotations and list separators stay intact
 - ✅ Country resolution: numbers with `+CC`/`00` use their own country and extension label; local numbers use the selected Default country, then a unique supported country is auto-detected (ambiguous local numbers are never guessed)
 - ✅ Manual fallback when the bundled library is missing or crashes (a library-valid rejection is final)
@@ -164,7 +164,7 @@ Input → Clean & Parse Extension → libphonenumber-max (bundled, offline)
 
 **Validation flow:**
 1. Clean input (remove garbage, fix `+++` → `+`, `00` → `+` with lib check)
-2. Try bundled `libphonenumber` parsing (resolve country from `+CC`, RU/KZ `8`/`7` trunk fix)
+2. Try bundled `libphonenumber` parsing: explicit `+CC`/`00` picks the country from the number; local numbers use the selected default country or a unique supported country (RU/KZ `8`/`7` trunk fix included)
 3. If parsed but `isValid() = false` → reject (manual fallback runs only when the bundled library is unavailable or throws; a library rejection is final)
 4. Format according to output type; strict regex guard for `contact`/`web`
 
@@ -208,6 +208,7 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 - Country resolution: numbers with explicit `+CC`/`00` use their own country and extension label; local numbers use the selected Default country, then a unique supported country is auto-detected (ambiguous local numbers are never guessed)
 
 **Tooling:**
+- Bundled libphonenumber-js updated 1.13.18 → 1.13.19
 - Tests: 751 checks × 3 seeds + 71 fallback
 
 ---
