@@ -355,6 +355,32 @@ ok(run(contactA, 'a\r\n84951234567\r\nb', 'RU') === 'a\r\n+74951234567\r\nb',
     ok(missingLocales.length === 0, 'cleanGarbage has all 16 locale labels', missingLocales.join(','));
 }
 
+// Country resolution: explicit + wins over the default; local falls back to a
+// unique country only (ambiguity is never guessed).
+{
+    for (const country of ['RU', 'US', 'DE']) {
+        ok(run(contactA, '+49 30 12345678', country) === '+493012345678',
+            `international +49 under ${country}`, run(contactA, '+49 30 12345678', country));
+        ok(run(contactA, '+1 202 555 0134', country) === '+12025550134',
+            `international +1 under ${country}`, run(contactA, '+1 202 555 0134', country));
+    }
+    ok(run(documentA, '+49 30 12345678 ext. 12', 'RU') === '+49 30 12345678 Durchwahl 12',
+        'foreign extension label follows number country',
+        run(documentA, '+49 30 12345678 ext. 12', 'RU'));
+    ok(run(contactA, '05206021376', 'RU') === '+495206021376',
+        'unambiguous local number auto-detected', run(contactA, '05206021376', 'RU'));
+    ok(run(documentA, '05206021376', 'RU') === '+49 5206 021376',
+        'unambiguous local document follows detected country', run(documentA, '05206021376', 'RU'));
+    ok(ext.actions({ text: '84951234567' }, { ...ALL_FORMATS, country: 'US' }) === undefined,
+        'ambiguous local number is not guessed', '');
+    ok(ext.actions({ text: '(202) 555-0134' }, { ...ALL_FORMATS, country: 'RU' }) === undefined,
+        'ambiguous US-local under RU is not guessed', '');
+    ok(ext.actions({ text: '"+1 (800) 356-9377"' }, { ...ALL_FORMATS, country: 'US' }) !== undefined,
+        'quoted US number shows menu under US', '');
+    ok(run(contactA, '"+1 (800) 356-9377"', 'US') === '"+18003569377"',
+        'quoted US number formats under US', run(contactA, '"+1 (800) 356-9377"', 'US'));
+}
+
 // Optional cleanup: phone-only lines lose wrappers, words/annotations stay.
 {
     const cleanOpts = { ...ALL_FORMATS, cleanGarbage: true };

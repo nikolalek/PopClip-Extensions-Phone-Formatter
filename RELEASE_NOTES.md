@@ -4,9 +4,10 @@
 
 **New:**
 - Optional **Strip junk around numbers** checkbox in Settings: on phone-only lines it removes quote marks, apostrophes, stray brackets and extra `+`; words, annotations and list separators stay intact
+- Country resolution: numbers with explicit `+CC`/`00` use their own country and extension label; local numbers use the selected Default country, then a unique supported country is auto-detected (ambiguous local numbers are never guessed)
 
 **Tooling:**
-- Tests: 738 checks × 3 seeds + 71 fallback
+- Tests: 751 checks × 3 seeds + 71 fallback
 
 ---
 
@@ -16,9 +17,10 @@
 
 **Новое:**
 - Опциональный чекбокс **Очищать мусор вокруг номера** в настройках: на строках только с номером убирает кавычки, апострофы, лишние скобки и `+`; слова, пометки и разделители списков сохраняются
+- Определение страны: номера с явным `+CC`/`00` используют свою страну и подпись добавочного; локальные — выбранную страну по умолчанию, затем однозначно поддерживаемую страну (неоднозначные локальные не угадываются)
 
 **Инструменты:**
-- Тесты: 738 проверок × 3 сида + 71 проверка fallback
+- Тесты: 751 проверок × 3 сида + 71 проверка fallback
 
 ---
 

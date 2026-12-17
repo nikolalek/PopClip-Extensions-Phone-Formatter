@@ -45,22 +45,22 @@
 //   - identifier: country
 //     type: multiple
 //     label:
-//       ru: Страна по умолчанию
-//       en: Default Country
-//       de: Standard-Land
-//       fr: Pays par défaut
-//       zh-Hans: 默认国家
-//       ja: デフォルト国
-//       it: Paese predefinito
-//       es: País por defecto
-//       nl: Standaard land
-//       pl: Domyślny kraj
-//       pt-BR: País padrão
-//       ko: 기본 국가
-//       vi: Quốc gia mặc định
-//       tr: Varsayılan ülke
-//       sk: Predvolená krajina
-//       da: Standardland
+//       ru: Страна по умолчанию (локальные номера)
+//       en: Default country (local numbers)
+//       de: Standardland (lokale Nummern)
+//       fr: Pays par défaut (numéros locaux)
+//       zh-Hans: 默认国家（本地号码）
+//       ja: デフォルト国（国内番号）
+//       it: Paese predefinito (numeri locali)
+//       es: País por defecto (números locales)
+//       nl: Standaard land (lokale nummers)
+//       pl: Domyślny kraj (numery lokalne)
+//       pt-BR: País padrão (números locais)
+//       ko: 기본 국가(로컬 번호)
+//       vi: Quốc gia mặc định (số nội địa)
+//       tr: Varsayılan ülke (yerel numaralar)
+//       sk: Predvolená krajina (miestne čísla)
+//       da: Standardland (lokale numre)
 //     values: [RU, US, DE, GB, FR, CN, JP, IT, ES, NL, SE, NO, AU, CA, BR, MX, KR, IN, TH, PL, TR, SK, DK, AT, CH, BE, IE, PT, GR, FI, CZ, HU, RO, BG, HR, SI, LT, LV, EE, CY, MT, LU]
 //     value labels: ["🇷🇺 Россия", "🇺🇸 United States", "🇩🇪 Deutschland", "🇬🇧 United Kingdom", "🇫🇷 France", "🇨🇳 中国", "🇯🇵 日本", "🇮🇹 Italia", "🇪🇸 España", "🇳🇱 Nederland", "🇸🇪 Sverige", "🇳🇴 Norge", "🇦🇺 Australia", "🇨🇦 Canada", "🇧🇷 Brasil", "🇲🇽 México", "🇰🇷 대한민국", "🇮🇳 भारत", "🇹🇭 ประเทศไทย", "🇵🇱 Polska", "🇹🇷 Türkiye", "🇸🇰 Slovensko", "🇩🇰 Danmark", "🇦🇹 Österreich", "🇨🇭 Schweiz", "🇧🇪 België", "🇮🇪 Éire", "🇵🇹 Portugal", "🇬🇷 Ελλάδα", "🇫🇮 Suomi", "🇨🇿 Česko", "🇭🇺 Magyarország", "🇷🇴 România", "🇧🇬 България", "🇭🇷 Hrvatska", "🇸🇮 Slovenija", "🇱🇹 Lietuva", "🇱🇻 Latvija", "🇪🇪 Eesti", "🇨🇾 Κύπρος", "🇲🇹 Malta", "🇱🇺 Lëtzebuerg"]
 //     default value: RU
@@ -369,6 +369,61 @@ class PhoneFormatter {
         if (typeof input !== 'string' || !PhoneParser.hasEnoughDigits(input)) return null;
         const { main, ext } = PhoneParser.parse(input);
         if (!main) return null;
+        const country = this.#resolveCountry(main);
+        if (!country) return null;
+        const fmt = country === this.#country
+            ? this
+            : new PhoneFormatter(country, this.#docFormat, this.#cleanGarbage);
+        return fmt.#formatResolved(main, ext, type);
+    }
+
+    // Explicit +CC/00 picks the country from the number. A local number uses the
+    // configured default first; only an unambiguous candidate is auto-detected.
+    #resolveCountry(main) {
+        let clean = main.replace(/[^\d+]/g, '');
+        clean = clean.startsWith('+') ? '+' + clean.slice(1).replace(/\+/g, '') : clean.replace(/\+/g, '');
+        if (clean.startsWith('+') || /^00\d+$/.test(clean)) {
+            if (libPhone) {
+                let parsed;
+                try {
+                    const probe = clean.startsWith('00') ? '+' + clean.slice(2) : clean;
+                    parsed = libPhone.parsePhoneNumber(probe);
+                } catch {
+                    parsed = undefined;
+                }
+                if (parsed === undefined) {
+                    // Bundle crashed: use the manual calling-code path below.
+                } else if (parsed?.isValid()) {
+                    const country = parsed.country;
+                    return COUNTRY[country] ? country : this.#country;
+                } else {
+                    return null;
+                }
+            }
+            const plus = clean.startsWith('00') ? '+' + clean.slice(2) : clean;
+            const code = this.#extractCallingCode(plus.slice(1));
+            if (!code) return null;
+            const matches = Object.keys(COUNTRY).filter(c => COUNTRY[c].code === code);
+            if (!matches.length) return this.#country;
+            return matches.includes(this.#country) ? this.#country : matches[0];
+        }
+        if (this.#toE164(main) !== null) return this.#country;
+        // Auto-detect local numbers only for sufficiently long, unambiguous candidates;
+        // short digit runs are usually extensions/fragments, not phones.
+        if (digitCount(main) < 8) return null;
+        const matches = [];
+        for (const country of Object.keys(COUNTRY)) {
+            if (country === this.#country) continue;
+            const candidate = new PhoneFormatter(country, this.#docFormat, this.#cleanGarbage);
+            if (candidate.#toE164(main) !== null) {
+                matches.push(country);
+                if (matches.length > 1) return null;
+            }
+        }
+        return matches.length === 1 ? matches[0] : null;
+    }
+
+    #formatResolved(main, ext, type) {
         const e164 = this.#toE164(main);
         if (!e164 || digitCount(e164) > 15) return null;
         const formatted = this.#formatByType(e164, type);

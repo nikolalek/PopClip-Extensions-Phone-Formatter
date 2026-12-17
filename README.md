@@ -36,6 +36,7 @@
 - ✅ Modifier key: hold **Option (⌥)** on **Documents** to invert format (intl ↔ natl)
 - ✅ Format toggles in Settings: enable only the items you need (E.164, E.123, Web); a single enabled format skips the submenu. GOST appears only when the selection contains an RU number
 - ✅ Optional cleanup checkbox: strip quote marks, apostrophes, extra brackets and `+` around phone-only lines; words, annotations and list separators stay intact
+- ✅ Country resolution: numbers with `+CC`/`00` use their own country and extension label; local numbers use the selected Default country, then a unique supported country is auto-detected (ambiguous local numbers are never guessed)
 - ✅ Manual fallback when the bundled library is missing or crashes (a library-valid rejection is final)
 
 ## Screenshots
@@ -204,9 +205,10 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 
 **New:**
 - Optional **Strip junk around numbers** checkbox in Settings: on phone-only lines it removes quote marks, apostrophes, stray brackets and extra `+`; words, annotations and list separators stay intact
+- Country resolution: numbers with explicit `+CC`/`00` use their own country and extension label; local numbers use the selected Default country, then a unique supported country is auto-detected (ambiguous local numbers are never guessed)
 
 **Tooling:**
-- Tests: 738 checks × 3 seeds + 71 fallback
+- Tests: 751 checks × 3 seeds + 71 fallback
 
 ---
 
