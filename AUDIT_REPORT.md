@@ -74,7 +74,7 @@ npm audit signatures     5 verified, 2 attestations
 4. **RU: «751 проверок»** → «751 проверка». Исправлено.
 5. **Устаревшая встроенная библиотека** `1.13.18` при latest `1.13.19`. Обновлено, пересобрано, тесты прошли.
 6. **JSC harness** не покрывал новые ветки (`cleanGarbage`, country resolution, foreign ext label). Расширен и проходит в реальном JavaScriptCore.
-7. **README** переоформлен в стиле [ReadmeForge](https://github.com/lebedevnet/ReadmeForge): баннеры, бейджи, секции, tech stack, футер; все локальные ссылки существуют, все 17 внешних URL отвечали HTTP 200 при проверке (сервис capsule-render иногда отвечает с задержкой/повтором).
+7. **README** переоформлен в стиле [ReadmeForge](https://github.com/lebedevnet/ReadmeForge): локальные SVG-баннеры (`assets/banner.svg`, `assets/banner-ru.svg`) и футер (`assets/footer.svg`), бейджи, tech stack, Mermaid-схема архитектуры. Все локальные ссылки/ассеты существуют, все 16 внешних URL отвечали HTTP 200 при проверке (shields.io и apple.com один раз ответили таймаутом, повтор — 200).
 
 ## Остаточные ограничения (не блокируют релиз)
 

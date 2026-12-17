@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f766e,100:22c55e&height=220&section=header&text=Phone%20Formatter&fontSize=68&fontColor=ffffff&fontAlignY=38&fontStyle=bold&desc=PopClip%20extension%20for%20macOS&descSize=20&descAlignY=58&descColor=ffffffbb&animation=fadeIn&stroke=ffffff&strokeWidth=2" width="100%" alt="Phone Formatter banner"/>
+  <img src="assets/banner.svg" width="100%" alt="Phone Formatter banner"/>
 </div>
 
 <div align="center">
@@ -169,18 +169,27 @@ Interface available in 16 languages:
 <details>
 <summary><strong>Architecture</strong></summary>
 
-```text
-Input → Clean & Parse Extension → libphonenumber-max (bundled, offline)
-                                          ↓
-                                     isValid()?
-                                     ┌────┴────┐
-                                    YES        NO → reject
-                                     ↓
-                               Format E.164
-                                     ↓
-                    Format by type (contact/document/gost/web)
-                                     ↓
-                     Spec guard (E.164 / RFC 3966) → Add extension
+```mermaid
+flowchart LR
+    A["Clipboard text"] --> B["Normalize + parse extension"]
+    B --> C["libphonenumber-max"]
+    C --> D{"isValid()?"}
+    D -- "no" --> R["Reject / no menu"]
+    D -- "yes" --> E["E.164"]
+    E --> F{"Output format"}
+    F --> G["Contacts"]
+    F --> H["Documents"]
+    F --> I["GOST (RU)"]
+    F --> J["Web"]
+    G --> K["Spec guard + extension"]
+    H --> K
+    I --> K
+    J --> K
+
+    classDef ok fill:#dcfce7,stroke:#16a34a,color:#064e3b;
+    classDef bad fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
+    class R bad;
+    class G,H,I,J,K ok;
 ```
 
 **Validation flow:**
@@ -259,6 +268,6 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 
 <sub>README styled with <a href="https://lebedevnet.github.io/ReadmeForge/">ReadmeForge</a></sub>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f766e,100:22c55e&height=120&section=footer" width="100%" alt="Footer wave"/>
+<img src="assets/footer.svg" width="100%" alt="Footer wave"/>
 
 </div>

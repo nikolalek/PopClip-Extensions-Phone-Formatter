@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f766e,100:22c55e&height=220&section=header&text=Phone%20Formatter&fontSize=68&fontColor=ffffff&fontAlignY=38&fontStyle=bold&desc=PopClip%20%D1%80%D0%B0%D1%81%D1%88%D0%B8%D1%80%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B4%D0%BB%D1%8F%20macOS&descSize=20&descAlignY=58&descColor=ffffffbb&animation=fadeIn&stroke=ffffff&strokeWidth=2" width="100%" alt="Phone Formatter banner"/>
+  <img src="assets/banner-ru.svg" width="100%" alt="Phone Formatter banner"/>
 </div>
 
 <div align="center">
@@ -169,18 +169,27 @@
 <details>
 <summary><strong>Архитектура</strong></summary>
 
-```text
-Ввод → Очистка и парсинг добавочного → libphonenumber-max (встроен, офлайн)
-                                              ↓
-                                         isValid()?
-                                         ┌────┴────┐
-                                        YES        NO → отклонить
-                                         ↓
-                                   Формат E.164
-                                         ↓
-                        Формат по типу (contact/document/gost/web)
-                                         ↓
-                          Проверка спеки (E.164 / RFC 3966) → Добавить extension
+```mermaid
+flowchart LR
+    A["Текст из буфера"] --> B["Нормализация + разбор добавочного"]
+    B --> C["libphonenumber-max"]
+    C --> D{"isValid()?"}
+    D -- "нет" --> R["Отклонить / нет меню"]
+    D -- "да" --> E["E.164"]
+    E --> F{"Формат вывода"}
+    F --> G["Контакты"]
+    F --> H["Документы"]
+    F --> I["ГОСТ (RU)"]
+    F --> J["Веб"]
+    G --> K["Проверка спеки + добавочный"]
+    H --> K
+    I --> K
+    J --> K
+
+    classDef ok fill:#dcfce7,stroke:#16a34a,color:#064e3b;
+    classDef bad fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
+    class R bad;
+    class G,H,I,J,K ok;
 ```
 
 **Логика валидации:**
@@ -259,6 +268,6 @@ make release           # тег и GitHub Release по VERSION
 
 <sub>README оформлен с помощью <a href="https://lebedevnet.github.io/ReadmeForge/">ReadmeForge</a></sub>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f766e,100:22c55e&height=120&section=footer" width="100%" alt="Footer wave"/>
+<img src="assets/footer.svg" width="100%" alt="Footer wave"/>
 
 </div>
