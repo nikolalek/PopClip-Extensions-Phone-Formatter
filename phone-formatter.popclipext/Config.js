@@ -146,6 +146,26 @@
 //       sk: RFC 3966 (web)
 //       da: RFC 3966 (web)
 //     default value: true
+//   - identifier: cleanGarbage
+//     type: boolean
+//     label:
+//       ru: Очищать мусор вокруг номера
+//       en: Strip junk around numbers
+//       de: Überflüssige Zeichen entfernen
+//       fr: Supprimer les caractères parasites
+//       zh-Hans: 清除号码周围的多余字符
+//       ja: 番号以外の余分な文字を削除
+//       it: Rimuovi caratteri estranei
+//       es: Eliminar caracteres sobrantes
+//       nl: Overbodige tekens verwijderen
+//       pl: Usuń zbędne znaki
+//       pt-BR: Remover caracteres extras
+//       ko: 번호 주변 불필요한 문자 제거
+//       vi: Xóa ký tự thừa quanh số
+//       tr: Gereksiz karakterleri temizle
+//       sk: Odstrániť nadbytočné znaky
+//       da: Fjern overflødige tegn
+//     default value: false
 
 "use strict";
 
@@ -335,12 +355,14 @@ class PhoneFormatter {
     #cfg;
     #extLabel;
     #docFormat;
+    #cleanGarbage;
 
-    constructor(country, docFormat) {
+    constructor(country, docFormat, cleanGarbage = false) {
         this.#country = normalizeCountry(country);
         this.#cfg = COUNTRY[this.#country];
         this.#extLabel = EXT_LABEL[this.#country];
         this.#docFormat = docFormat === 'natl' ? 'natl' : 'intl';
+        this.#cleanGarbage = cleanGarbage === true;
     }
 
     format(input, type) {
@@ -372,9 +394,22 @@ class PhoneFormatter {
         for (let i = 0; i < lines.length; i += 2) {
             const text = lines[i];
             if (!/\d/.test(text)) continue;
+            const spans = PhoneParser.findAll(text, this.#country);
+            // Cleanup is opt-in and only for phone-only lines: keep words, annotations
+            // and list separators; strip quote marks, stray brackets and extra '+'s.
+            if (this.#cleanGarbage && spans.length === 1) {
+                const only = spans[0];
+                const outside = text.slice(0, only.startsAt) + text.slice(only.endsAt);
+                if (!/\p{L}/u.test(outside)) {
+                    let start = only.startsAt;
+                    while (start > 0 && text[start - 1] === '+') start--;
+                    const value = this.format(text.slice(start, only.endsAt), type);
+                    if (value) { lines[i] = value; formatted = true; continue; }
+                }
+            }
             let result = text;
             let shift = 0;
-            for (const number of PhoneParser.findAll(text, this.#country)) {
+            for (const number of spans) {
                 // Stray leading '+'s belong to the number ("++7..." after a double paste).
                 let start = number.startsAt;
                 while (start > 0 && text[start - 1] === '+') start--;
@@ -704,7 +739,7 @@ function makeAction(type) {
                 const country = normalizeCountry(options?.country);
                 let fmt = options?.docFormat || 'intl';
                 if (type === 'document' && popclip.modifiers?.option) fmt = fmt === 'intl' ? 'natl' : 'intl';
-                const result = new PhoneFormatter(country, fmt).formatMultiple(text, type);
+                const result = new PhoneFormatter(country, fmt, options?.cleanGarbage === true).formatMultiple(text, type);
                 if (result) {
                     if (popclip.showSuccess) popclip.showSuccess();
                     return result;
@@ -728,9 +763,10 @@ const FORMAT_OPTIONS = {
 
 function enabledFormats(options, text) {
     const country = normalizeCountry(options?.country);
+    const clean = options?.cleanGarbage === true;
     return FORMATS.filter(type => {
         if (type !== 'gost') return options?.[FORMAT_OPTIONS[type]] !== false;
-        return country === 'RU' && new PhoneFormatter('RU', 'intl').formatMultiple(text, 'gost') !== '';
+        return country === 'RU' && new PhoneFormatter('RU', 'intl', clean).formatMultiple(text, 'gost') !== '';
     });
 }
 
@@ -738,9 +774,10 @@ function populateActions(input, options) {
     const text = normalizeText(input?.text);
     if (text.length > MAX_INPUT_LENGTH) return;
     const country = normalizeCountry(options?.country);
+    const clean = options?.cleanGarbage === true;
     // Gate on "can this actually be formatted?", not on "does it look like digits":
     // dates, times and IPs otherwise produce menu items that all return null.
-    if (new PhoneFormatter(country, 'intl').formatMultiple(text, 'contact') === '') return;
+    if (new PhoneFormatter(country, 'intl', clean).formatMultiple(text, 'contact') === '') return;
     const enabled = enabledFormats(options, text);
     if (!enabled.length) return;
     if (enabled.length === 1) return makeAction(enabled[0]);

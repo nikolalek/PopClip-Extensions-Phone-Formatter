@@ -349,6 +349,36 @@ ok(run(contactA, 'a\r\n84951234567\r\nb', 'RU') === 'a\r\n+74951234567\r\nb',
     ok(values.length === keys.length && keys.every(k => values.includes(k)),
         'COUNTRY matches country option values',
         `values=[${values}] countries=[${keys}]`);
+    const cleanBlock = (src.match(/\/\/   - identifier: cleanGarbage[\s\S]*?\/\/     default value: false/) || [''])[0];
+    const localeKeys = ['ru', 'en', 'de', 'fr', 'zh-Hans', 'ja', 'it', 'es', 'nl', 'pl', 'pt-BR', 'ko', 'vi', 'tr', 'sk', 'da'];
+    const missingLocales = localeKeys.filter(code => !new RegExp(`^//       ${code}: `, 'm').test(cleanBlock));
+    ok(missingLocales.length === 0, 'cleanGarbage has all 16 locale labels', missingLocales.join(','));
+}
+
+// Optional cleanup: phone-only lines lose wrappers, words/annotations stay.
+{
+    const cleanOpts = { ...ALL_FORMATS, cleanGarbage: true };
+    const [cleanContact, cleanDocument] = submenuOf(cleanOpts);
+    const rc = (text, country = 'RU') => cleanContact.code({ text }, { ...cleanOpts, country });
+    const rd = (text, country = 'RU') => cleanDocument.code({ text }, { ...cleanOpts, country });
+    ok(run(contactA, "'74959561158", 'RU') === "'+74959561158",
+        'cleanup off preserves apostrophe', run(contactA, "'74959561158", 'RU'));
+    ok(rc("'74959561158") === '+74959561158', 'cleanup strips leading apostrophe', rc("'74959561158"));
+    ok(rc("'774952236476") === '+74952236476', 'cleanup strips apostrophe on legacy trunk', rc("'774952236476"));
+    ok(rc('"8 (495) 123-45-67"') === '+74951234567', 'cleanup strips wrapping quotes', rc('"8 (495) 123-45-67"'));
+    ok(rd('"8 (495) 123-45-67"') === '+7 495 123 45 67',
+        'cleanup strips quotes in document', rd('"8 (495) 123-45-67"'));
+    ok(rc('++7(((8212)214-808') === '+78212214808', 'cleanup strips broken prefix', rc('++7(((8212)214-808'));
+    ok(rc('(++7((495)1234567)') === '+74951234567', 'cleanup strips broken prefix 2', rc('(++7((495)1234567)'));
+    ok(rc('+7 495 123-45-67, 123 (с добавочным)') === '+74951234567,123 (с добавочным)',
+        'cleanup keeps annotation', rc('+7 495 123-45-67, 123 (с добавочным)'));
+    ok(rc('Тел: 84951234567') === 'Тел: +74951234567', 'cleanup keeps text prefix', rc('Тел: 84951234567'));
+    ok(rc('84951234567, 84957654321') === '+74951234567, +74957654321',
+        'cleanup keeps list', rc('84951234567, 84957654321'));
+    ok(rc('84951234567\n"8 (495) 123-45-67"') === '+74951234567\n+74951234567',
+        'cleanup per line', rc('84951234567\n"8 (495) 123-45-67"'));
+    ok(ext.actions({ text: "'74959561158" }, cleanOpts) !== undefined,
+        'cleanup option in menu gate', '');
 }
 
 // Options default when PopClip passes nothing; country is trimmed.

@@ -1,24 +1,24 @@
 ## What's New
 
-### v2.7.2
+### v2.8.0
 
-**Fixes:**
-- Bracketed `8 (495) …` inputs with a country mismatch (DE/BR) keep their closing bracket on repeat formatting; the last 16 non-idempotent cases are fixed
+**New:**
+- Optional **Strip junk around numbers** checkbox in Settings: on phone-only lines it removes quote marks, apostrophes, stray brackets and extra `+`; words, annotations and list separators stay intact
 
 **Tooling:**
-- Tests: 725 checks × 3 seeds + 71 fallback
+- Tests: 738 checks × 3 seeds + 71 fallback
 
 ---
 
 ## Что нового
 
-### v2.7.2
+### v2.8.0
 
-**Исправления:**
-- Ввод в скобках вида `8 (495) …` при несовпадении страны (DE/BR) сохраняет закрывающую скобку при повторном форматировании; последние 16 неидемпотентных случаев исправлены
+**Новое:**
+- Опциональный чекбокс **Очищать мусор вокруг номера** в настройках: на строках только с номером убирает кавычки, апострофы, лишние скобки и `+`; слова, пометки и разделители списков сохраняются
 
 **Инструменты:**
-- Тесты: 725 проверок × 3 сида + 71 проверка fallback
+- Тесты: 738 проверок × 3 сида + 71 проверка fallback
 
 ---
 

@@ -1,7 +1,7 @@
 <p align="center">
   <a href="README.ru.md"><img src="https://img.shields.io/badge/lang-Русский-red?style=flat-square"></a>
   <img src="https://img.shields.io/badge/PopClip-4200+-blue?style=flat-square&logo=apple">
-  <img src="https://img.shields.io/badge/version-2.7.2-green?style=flat-square">
+  <img src="https://img.shields.io/badge/version-2.8.0-green?style=flat-square">
   <img src="https://img.shields.io/badge/license-MIT-yellow?style=flat-square">
 </p>
 
@@ -35,6 +35,7 @@
 - ✅ Runtime output guard: strict E.164 / RFC 3966 check before paste
 - ✅ Modifier key: hold **Option (⌥)** on **Documents** to invert format (intl ↔ natl)
 - ✅ Format toggles in Settings: enable only the items you need (E.164, E.123, Web); a single enabled format skips the submenu. GOST appears only when the selection contains an RU number
+- ✅ Optional cleanup checkbox: strip quote marks, apostrophes, extra brackets and `+` around phone-only lines; words, annotations and list separators stay intact
 - ✅ Manual fallback when the bundled library is missing or crashes (a library-valid rejection is final)
 
 ## Screenshots
@@ -199,13 +200,13 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 
 ## Changelog
 
-### v2.7.2
+### v2.8.0
 
-**Fixes:**
-- Bracketed `8 (495) …` inputs with a country mismatch (DE/BR) keep their closing bracket on repeat formatting; the last 16 non-idempotent cases are fixed
+**New:**
+- Optional **Strip junk around numbers** checkbox in Settings: on phone-only lines it removes quote marks, apostrophes, stray brackets and extra `+`; words, annotations and list separators stay intact
 
 **Tooling:**
-- Tests: 725 checks × 3 seeds + 71 fallback
+- Tests: 738 checks × 3 seeds + 71 fallback
 
 ---
 
