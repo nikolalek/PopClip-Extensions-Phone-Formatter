@@ -266,8 +266,6 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 
 <div align="center">
 
-<sub>README styled with <a href="https://lebedevnet.github.io/ReadmeForge/">ReadmeForge</a></sub>
-
 <img src="assets/footer.svg" width="100%" alt="Footer wave"/>
 
 </div>

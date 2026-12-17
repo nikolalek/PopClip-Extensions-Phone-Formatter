@@ -266,8 +266,6 @@ make release           # тег и GitHub Release по VERSION
 
 <div align="center">
 
-<sub>README оформлен с помощью <a href="https://lebedevnet.github.io/ReadmeForge/">ReadmeForge</a></sub>
-
 <img src="assets/footer.svg" width="100%" alt="Footer wave"/>
 
 </div>
