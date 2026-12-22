@@ -16,6 +16,7 @@
 - Только чтение/проверки в v1; push, tag, release, install, schedule — только после явного одобрения пользователя.
 - Один лог на запуск в `team/runs/`; отчёт пользователю — 5 строк.
 - Проверка ссылок вынесена в `team/scripts/check-readme-links.py` (локальные пути, SVG XML, HTTP 200 с retry).
+- v2: добавлены `--release`-режим (чистый git + latest library, требуется 5/5) и CI `.github/workflows/team.yml`; еженедельное расписание не включено без отдельного подтверждения.
 
 ## Tools
 - files/read: читать `team.md`, docs, код; Docs пишет только docs, Checker/Verifier read-only.
@@ -29,5 +30,6 @@
 - Внешние ссылки иногда требуют retry (link-audit), это фиксируется в логе; при отсутствии сети предусмотрен `--no-external`.
 
 ## Runs
-- `team/runs/2026-12-22-140902.md` — PASS, Checker 5/5; тесты 751×3 + 71, typecheck, JSC, harness, verify-zip, version-sync, audit, links 30/30 (local 16/16, SVG 3).
+- `team/runs/2026-12-22-140902.md` — v1 PASS, Checker 5/5; тесты 751×3 + 71, typecheck, JSC, harness, verify-zip, version-sync, audit, links 30/30 (local 16/16, SVG 3).
 - `team/runs/2026-12-22-140836.md` — первый прогон, тот же результат; в логе был косметический литерал `{stamp}` (исправлен во втором запуске).
+- `team/runs/2026-12-22-141017.md` — v2 standard PASS, 5/5 (после добавления `--release` и CI workflow).
