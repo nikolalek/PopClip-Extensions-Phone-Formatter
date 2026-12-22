@@ -134,6 +134,26 @@ const ok = (cond, label, detail) => {
     ok(inExt === inTest, 'COUNTRY sync', `ext=[${inExt}] test=[${inTest}]`);
 }
 
+// COUNTRY calling codes must match the bundled libphonenumber metadata.
+{
+    const bad = Object.keys(ext.COUNTRY).filter(country => {
+        try { return '+' + lib.getCountryCallingCode(country) !== ext.COUNTRY[country].code; }
+        catch { return true; }
+    });
+    ok(bad.length === 0, 'COUNTRY calling codes match libphonenumber', bad.join(','));
+}
+
+// PopClip config header: submenu needs build 5992+, macOS 11+, camelCase keys.
+{
+    const fs = require('fs');
+    const src = fs.readFileSync(path.join(DIR, 'Config.js'), 'utf8');
+    const version = Number((src.match(/^\/\/ popclipVersion: (\d+)$/m) || [])[1] || 0);
+    ok(version >= 5992 && src.includes('// macosVersion: "11.0"') &&
+        !/^\/\/ popclip version:/m.test(src) && !/^\/\/     default value:/m.test(src) &&
+        !/^\/\/     value labels:/m.test(src),
+        'PopClip header metadata', `popclipVersion=${version}`);
+}
+
 const E164RE = /^\+[1-9]\d{6,14}$/;
 for (const [country, cfg] of Object.entries(COUNTRIES)) {
     const picked = pickValid(country, cfg);
@@ -349,7 +369,7 @@ ok(run(contactA, 'a\r\n84951234567\r\nb', 'RU') === 'a\r\n+74951234567\r\nb',
     ok(values.length === keys.length && keys.every(k => values.includes(k)),
         'COUNTRY matches country option values',
         `values=[${values}] countries=[${keys}]`);
-    const cleanBlock = (src.match(/\/\/   - identifier: cleanGarbage[\s\S]*?\/\/     default value: false/) || [''])[0];
+    const cleanBlock = (src.match(/\/\/   - identifier: cleanGarbage[\s\S]*?\/\/     defaultValue: false/) || [''])[0];
     const localeKeys = ['ru', 'en', 'de', 'fr', 'zh-Hans', 'ja', 'it', 'es', 'nl', 'pl', 'pt-BR', 'ko', 'vi', 'tr', 'sk', 'da'];
     const missingLocales = localeKeys.filter(code => !new RegExp(`^//       ${code}: `, 'm').test(cleanBlock));
     ok(missingLocales.length === 0, 'cleanGarbage has all 16 locale labels', missingLocales.join(','));

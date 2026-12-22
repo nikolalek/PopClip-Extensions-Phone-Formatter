@@ -4,11 +4,11 @@
 
 <div align="center">
 
-[![Version](https://img.shields.io/badge/version-2.8.0-22c55e?style=for-the-badge&logo=git&logoColor=white)](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases)
-[![PopClip](https://img.shields.io/badge/PopClip-4200+-0ea5e9?style=for-the-badge&logo=apple&logoColor=white)](https://pilotmoon.com/popclip/)
+[![Version](https://img.shields.io/badge/version-2.8.1-22c55e?style=for-the-badge&logo=git&logoColor=white)](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases)
+[![PopClip](https://img.shields.io/badge/PopClip-5992%2B-0ea5e9?style=for-the-badge&logo=apple&logoColor=white)](https://pilotmoon.com/popclip/)
 [![macOS](https://img.shields.io/badge/macOS-11+-111827?style=for-the-badge&logo=apple&logoColor=white)](https://www.apple.com/macos/)
 [![License](https://img.shields.io/badge/license-MIT-f59e0b?style=for-the-badge)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-751%20%C3%973%20%2B%2071-6366f1?style=for-the-badge)](test/phonefmt.test.js)
+[![Tests](https://img.shields.io/badge/tests-753%20%C3%973%20%2B%2071-6366f1?style=for-the-badge)](test/phonefmt.test.js)
 
 [🇬🇧 English](README.md) · [🇷🇺 Русский](README.ru.md)
 
@@ -56,7 +56,7 @@ It keeps the text around a number in place, works offline with a bundled `libpho
 
 ## 🚀 Installation
 
-1. Install [PopClip](https://pilotmoon.com/popclip/) (version 4200+).
+1. Install [PopClip](https://pilotmoon.com/popclip/) (2026.7+, build 5992+).
 2. Download `phone-formatter.popclipextz` from [Releases](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases/latest).
 3. Double-click to install.
 4. Set your default country in extension settings.
@@ -75,6 +75,7 @@ It keeps the text around a number in place, works offline with a bundled `libpho
 - Formats are toggled in Settings; with a single format enabled it appears without the submenu.
 - **Clean garbage around numbers** (optional): strips quote marks, apostrophes, extra brackets and `+` around phone-only lines; words, annotations and list separators stay intact.
 - International numbers with `+CC` or `00` are resolved by their own country code, regardless of the default country setting.
+- Local numbers without a country code use the selected Default country; if it does not match, only a unique supported country is auto-detected. Ambiguous local numbers are not guessed — include `+CC` or change the default country.
 
 ### Supported Input Formats
 
@@ -102,6 +103,8 @@ It keeps the text around a number in place, works offline with a bundled `libpho
 <summary><strong>View all 42 countries</strong></summary>
 
 > Extension length is 1–6 digits for every country — one uniform limit enforced by the formatter.
+>
+> The 42 countries below are the Settings default-country list; numbers with explicit `+CC` are parsed by libphonenumber even outside this list.
 
 | Country | Code | National Length | Ext. Length |
 |---------|------|-----------------|-------------|
@@ -209,7 +212,7 @@ flowchart LR
 - **Runtime**: `libphonenumber-max.js` (bundled IIFE, ~280 KB, offline)
 - **Library version**: `libphonenumber-js` 1.13.19
 - **Updates**: `make check-lib` shows bundled vs latest; `make update-lib` rebuilds the bundle from npm when stale
-- **Platform**: PopClip 4200+
+- **Platform**: PopClip 2026.7+ (build 5992+)
 - **OS**: macOS 11+
 
 </details>
@@ -218,7 +221,7 @@ flowchart LR
 <summary><strong>Development</strong></summary>
 
 ```bash
-make test              # syntax + 751 × 3 seeds + 71 fallback checks
+make test              # syntax + 753 × 3 seeds + 71 fallback checks
 make typecheck         # TypeScript checks for Config.js
 make jsc               # run the harness in real JavaScriptCore
 make verify-zip        # verify the release archive matches sources
@@ -248,7 +251,7 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 
 ## 📝 Changelog
 
-### v2.8.0
+### v2.8.1
 
 **New:**
 - Optional **Strip junk around numbers** checkbox in Settings: on phone-only lines it removes quote marks, apostrophes, stray brackets and extra `+`; words, annotations and list separators stay intact
@@ -256,7 +259,7 @@ Found a bug? Please [open an issue](https://github.com/nikolalek/PopClip-Extensi
 
 **Tooling:**
 - Bundled libphonenumber-js updated 1.13.18 → 1.13.19
-- Tests: 751 checks × 3 seeds + 71 fallback
+- Tests: 753 checks × 3 seeds + 71 fallback
 
 ---
 

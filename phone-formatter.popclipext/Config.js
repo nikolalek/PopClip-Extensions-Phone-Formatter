@@ -36,7 +36,8 @@
 //   sk: Formátovanie telefónnych čísiel s prídavnými podľa štandardov E.164, E.123, RFC 3966
 //   da: Formatering af telefonnumre med lokalnumre iht. E.164, E.123, RFC 3966 standarder
 // icon: iconify:tabler:phone-check
-// popclip version: 4200
+// popclipVersion: 5992
+// macosVersion: "11.0"
 // requirements: [text]
 // entitlements: [dynamic]
 // after: paste-result
@@ -62,8 +63,8 @@
 //       sk: Predvolená krajina (miestne čísla)
 //       da: Standardland (lokale numre)
 //     values: [RU, US, DE, GB, FR, CN, JP, IT, ES, NL, SE, NO, AU, CA, BR, MX, KR, IN, TH, PL, TR, SK, DK, AT, CH, BE, IE, PT, GR, FI, CZ, HU, RO, BG, HR, SI, LT, LV, EE, CY, MT, LU]
-//     value labels: ["🇷🇺 Россия", "🇺🇸 United States", "🇩🇪 Deutschland", "🇬🇧 United Kingdom", "🇫🇷 France", "🇨🇳 中国", "🇯🇵 日本", "🇮🇹 Italia", "🇪🇸 España", "🇳🇱 Nederland", "🇸🇪 Sverige", "🇳🇴 Norge", "🇦🇺 Australia", "🇨🇦 Canada", "🇧🇷 Brasil", "🇲🇽 México", "🇰🇷 대한민국", "🇮🇳 भारत", "🇹🇭 ประเทศไทย", "🇵🇱 Polska", "🇹🇷 Türkiye", "🇸🇰 Slovensko", "🇩🇰 Danmark", "🇦🇹 Österreich", "🇨🇭 Schweiz", "🇧🇪 België", "🇮🇪 Éire", "🇵🇹 Portugal", "🇬🇷 Ελλάδα", "🇫🇮 Suomi", "🇨🇿 Česko", "🇭🇺 Magyarország", "🇷🇴 România", "🇧🇬 България", "🇭🇷 Hrvatska", "🇸🇮 Slovenija", "🇱🇹 Lietuva", "🇱🇻 Latvija", "🇪🇪 Eesti", "🇨🇾 Κύπρος", "🇲🇹 Malta", "🇱🇺 Lëtzebuerg"]
-//     default value: RU
+//     valueLabels: ["🇷🇺 Россия", "🇺🇸 United States", "🇩🇪 Deutschland", "🇬🇧 United Kingdom", "🇫🇷 France", "🇨🇳 中国", "🇯🇵 日本", "🇮🇹 Italia", "🇪🇸 España", "🇳🇱 Nederland", "🇸🇪 Sverige", "🇳🇴 Norge", "🇦🇺 Australia", "🇨🇦 Canada", "🇧🇷 Brasil", "🇲🇽 México", "🇰🇷 대한민국", "🇮🇳 भारत", "🇹🇭 ประเทศไทย", "🇵🇱 Polska", "🇹🇷 Türkiye", "🇸🇰 Slovensko", "🇩🇰 Danmark", "🇦🇹 Österreich", "🇨🇭 Schweiz", "🇧🇪 België", "🇮🇪 Éire", "🇵🇹 Portugal", "🇬🇷 Ελλάδα", "🇫🇮 Suomi", "🇨🇿 Česko", "🇭🇺 Magyarország", "🇷🇴 România", "🇧🇬 България", "🇭🇷 Hrvatska", "🇸🇮 Slovenija", "🇱🇹 Lietuva", "🇱🇻 Latvija", "🇪🇪 Eesti", "🇨🇾 Κύπρος", "🇲🇹 Malta", "🇱🇺 Lëtzebuerg"]
+//     defaultValue: RU
 //   - identifier: docFormat
 //     type: multiple
 //     label:
@@ -84,8 +85,8 @@
 //       sk: Formát dokumentu
 //       da: Dokumentformat
 //     values: [intl, natl]
-//     value labels: ["🌐 +7 123 456 78 90", "🏠 8 (123) 456-78-90"]
-//     default value: intl
+//     valueLabels: ["🌐 +7 123 456 78 90", "🏠 8 (123) 456-78-90"]
+//     defaultValue: intl
 //   - identifier: showContact
 //     type: boolean
 //     label:
@@ -105,7 +106,7 @@
 //       tr: E.164 (kişi)
 //       sk: E.164 (kontakt)
 //       da: E.164 (kontakt)
-//     default value: true
+//     defaultValue: true
 //   - identifier: showDocument
 //     type: boolean
 //     label:
@@ -125,7 +126,7 @@
 //       tr: E.123 (belge)
 //       sk: E.123 (dokument)
 //       da: E.123 (dokument)
-//     default value: true
+//     defaultValue: true
 //   - identifier: showWeb
 //     type: boolean
 //     label:
@@ -145,7 +146,7 @@
 //       tr: RFC 3966 (web)
 //       sk: RFC 3966 (web)
 //       da: RFC 3966 (web)
-//     default value: true
+//     defaultValue: true
 //   - identifier: cleanGarbage
 //     type: boolean
 //     label:
@@ -165,7 +166,7 @@
 //       tr: Gereksiz karakterleri temizle
 //       sk: Odstrániť nadbytočné znaky
 //       da: Fjern overflødige tegn
-//     default value: false
+//     defaultValue: false
 
 "use strict";
 

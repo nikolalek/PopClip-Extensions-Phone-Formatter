@@ -1,28 +1,28 @@
 ## What's New
 
-### v2.8.0
+### v2.8.1
 
-**New:**
-- Optional **Strip junk around numbers** checkbox in Settings: on phone-only lines it removes quote marks, apostrophes, stray brackets and extra `+`; words, annotations and list separators stay intact
-- Country resolution: numbers with explicit `+CC`/`00` use their own country and extension label; local numbers use the selected Default country, then a unique supported country is auto-detected (ambiguous local numbers are never guessed)
+**Fixes:**
+- Minimum PopClip version corrected to 5992 (2026.7) — required for submenus; added macOS 11.0 minimum
+- PopClip config header modernized to camelCase (`popclipVersion`, `macosVersion`, `defaultValue`, `valueLabels`)
 
 **Tooling:**
-- Bundled libphonenumber-js updated 1.13.18 → 1.13.19
-- Tests: 751 checks × 3 seeds + 71 fallback
+- Added tests for `COUNTRY` calling codes vs libphonenumber metadata and PopClip header metadata
+- Tests: 753 checks × 3 seeds + 71 fallback
 
 ---
 
 ## Что нового
 
-### v2.8.0
+### v2.8.1
 
-**Новое:**
-- Опциональный чекбокс **Очищать мусор вокруг номера** в настройках: на строках только с номером убирает кавычки, апострофы, лишние скобки и `+`; слова, пометки и разделители списков сохраняются
-- Определение страны: номера с явным `+CC`/`00` используют свою страну и подпись добавочного; локальные — выбранную страну по умолчанию, затем однозначно поддерживаемую страну (неоднозначные локальные не угадываются)
+**Исправления:**
+- Минимальная версия PopClip исправлена на 5992 (2026.7) — она нужна для подменю; добавлен минимум macOS 11.0
+- Config-header PopClip переведён на camelCase (`popclipVersion`, `macosVersion`, `defaultValue`, `valueLabels`)
 
 **Инструменты:**
-- Бандл libphonenumber-js обновлён 1.13.18 → 1.13.19
-- Тесты: 751 проверка × 3 сида + 71 проверка fallback
+- Добавлены тесты кодов стран `COUNTRY` против метаданных libphonenumber и метаданных PopClip header
+- Тесты: 753 проверка × 3 сида + 71 проверка fallback
 
 ---
 

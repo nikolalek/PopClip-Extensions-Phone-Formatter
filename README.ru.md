@@ -4,11 +4,11 @@
 
 <div align="center">
 
-[![Version](https://img.shields.io/badge/version-2.8.0-22c55e?style=for-the-badge&logo=git&logoColor=white)](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases)
-[![PopClip](https://img.shields.io/badge/PopClip-4200+-0ea5e9?style=for-the-badge&logo=apple&logoColor=white)](https://pilotmoon.com/popclip/)
+[![Version](https://img.shields.io/badge/version-2.8.1-22c55e?style=for-the-badge&logo=git&logoColor=white)](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases)
+[![PopClip](https://img.shields.io/badge/PopClip-5992%2B-0ea5e9?style=for-the-badge&logo=apple&logoColor=white)](https://pilotmoon.com/popclip/)
 [![macOS](https://img.shields.io/badge/macOS-11+-111827?style=for-the-badge&logo=apple&logoColor=white)](https://www.apple.com/macos/)
 [![License](https://img.shields.io/badge/license-MIT-f59e0b?style=for-the-badge)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-751%20%C3%973%20%2B%2071-6366f1?style=for-the-badge)](test/phonefmt.test.js)
+[![Tests](https://img.shields.io/badge/tests-753%20%C3%973%20%2B%2071-6366f1?style=for-the-badge)](test/phonefmt.test.js)
 
 [🇬🇧 English](README.md) · [🇷🇺 Русский](README.ru.md)
 
@@ -56,7 +56,7 @@
 
 ## 🚀 Установка
 
-1. Установите [PopClip](https://pilotmoon.com/popclip/) (версия 4200+).
+1. Установите [PopClip](https://pilotmoon.com/popclip/) (2026.7+, сборка 5992+).
 2. Скачайте `phone-formatter.popclipextz` из [Releases](https://github.com/nikolalek/PopClip-Extensions-Phone-Formatter/releases/latest).
 3. Дважды кликните для установки.
 4. Выберите страну по умолчанию в настройках расширения.
@@ -75,6 +75,7 @@
 - Форматы включаются в настройках; если включён один, он показывается без подменю.
 - **Очищать мусор вокруг номера** (опционально): убирает кавычки, апострофы, лишние скобки и `+` на строках только с номером; слова, пометки и разделители списков сохраняются.
 - Международные номера с `+CC` или `00` определяются по коду страны независимо от выбранной страны по умолчанию.
+- Локальные номера без кода страны используют выбранную страну по умолчанию; если она не подходит, автоопределяется только однозначная поддерживаемая страна. Неоднозначные локальные номера не угадываются — укажите `+CC` или смените страну по умолчанию.
 
 ### Поддерживаемые форматы ввода
 
@@ -102,6 +103,8 @@
 <summary><strong>Показать все 42 страны</strong></summary>
 
 > Длина добавочного — 1–6 цифр для любой страны: единый лимит, который применяет форматер.
+>
+> 42 страны ниже — это список стран по умолчанию в настройках; номера с явным `+CC` разбираются через libphonenumber даже вне этого списка.
 
 | Страна | Код | Длина номера | Добавочные |
 |--------|-----|--------------|------------|
@@ -209,7 +212,7 @@ flowchart LR
 - **Runtime**: `libphonenumber-max.js` (встроенный IIFE, ~280 КБ, офлайн)
 - **Версия библиотеки**: `libphonenumber-js` 1.13.19
 - **Обновления**: `make check-lib` — встроенная vs последняя версия; `make update-lib` — пересборка бандла из npm при устаревании
-- **Платформа**: PopClip 4200+
+- **Платформа**: PopClip 2026.7+ (сборка 5992+)
 - **ОС**: macOS 11+
 
 </details>
@@ -218,7 +221,7 @@ flowchart LR
 <summary><strong>Разработка</strong></summary>
 
 ```bash
-make test              # синтаксис + 751 × 3 сида + 71 проверка fallback
+make test              # синтаксис + 753 × 3 сида + 71 проверка fallback
 make typecheck         # проверка типов Config.js
 make jsc               # прогон harness в настоящем JavaScriptCore
 make verify-zip        # сверка релизного архива с исходниками
@@ -248,7 +251,7 @@ make release           # тег и GitHub Release по VERSION
 
 ## 📝 История изменений
 
-### v2.8.0
+### v2.8.1
 
 **Новое:**
 - Опциональный чекбокс **«Очищать мусор вокруг номера»** в настройках: на строках только с номером убирает кавычки, апострофы, лишние скобки и `+`; слова, пометки и разделители списков сохраняются
@@ -256,7 +259,7 @@ make release           # тег и GitHub Release по VERSION
 
 **Инструменты:**
 - Бандл libphonenumber-js обновлён 1.13.18 → 1.13.19
-- Тесты: 751 проверка × 3 сида + 71 проверка fallback
+- Тесты: 753 проверка × 3 сида + 71 проверка fallback
 
 ---
 
