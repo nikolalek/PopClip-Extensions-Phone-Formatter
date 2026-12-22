@@ -33,3 +33,4 @@
 - `team/runs/2026-12-22-140902.md` — v1 PASS, Checker 5/5; тесты 751×3 + 71, typecheck, JSC, harness, verify-zip, version-sync, audit, links 30/30 (local 16/16, SVG 3).
 - `team/runs/2026-12-22-140836.md` — первый прогон, тот же результат; в логе был косметический литерал `{stamp}` (исправлен во втором запуске).
 - `team/runs/2026-12-22-141017.md` — v2 standard PASS, 5/5 (после добавления `--release` и CI workflow).
+- `team/runs/2026-12-22-141042.md` — v2 `--release` PASS, 5/5: чистый git, latest library 1.13.19, всех проверок хватает; публикация только после approval.
